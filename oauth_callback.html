@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head><title>QBO OAuth Callback</title></head>
+<body>
+<h2>QBO OAuth Callback</h2>
+<div id="status">Waiting for code...</div>
+
+<script>
+const statusDiv = document.getElementById('status');
+
+const params = new URLSearchParams(window.location.search);
+const code = params.get("code");
+
+console.log("OAuth callback loaded", { params: window.location.search, code });
+
+if (code) {
+  statusDiv.innerText = "Code received, sending to extension...";
+  
+  // send code to extension
+  chrome.runtime.sendMessage({ action: "oauth_code", code }, (response) => {
+    if (chrome.runtime.lastError) {
+      console.error("Message failed", chrome.runtime.lastError);
+      statusDiv.innerText = "Failed to send code to extension.";
+      return;
+    }
+    console.log("Message sent to background.js", response);
+    statusDiv.innerText = "Authorization successful. You can close this window.";
+    // window.close(); // optional
+  });
+
+} else {
+  console.error("No code found in URL");
+  statusDiv.innerText = "Authorization failed. No code received.";
+}
+</script>
+</body>
+</html>
